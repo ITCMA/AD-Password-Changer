@@ -38,11 +38,23 @@ jobs:
         run: |
           if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 2.1.0, got: $env:VERSION" }
 
+      # Direkter Download mit fester Pruefsumme; Install-Module braucht hier rund 3 Minuten.
+      # Direct download with a pinned checksum; Install-Module takes about 3 minutes here.
       - name: Install modules
         run: |
-          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-          Install-Module Pester -RequiredVersion 6.3.0 -Scope CurrentUser -Force -SkipPublisherCheck
-          Install-Module ps2exe -RequiredVersion 1.0.18 -Scope CurrentUser -Force
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $modules = @(
+              @{ Name = 'Pester'; Version = '6.3.0';  Hash = 'cb60972ace947c6f4ca37b4d32fef91b49bfc317bc3a66fddf74d4193fc2a3a2' }
+              @{ Name = 'ps2exe'; Version = '1.0.18'; Hash = '692124163d0e71262d76e2f2b2588e1661df28a8f0cf3b1725e47a957afce39f' }
+          )
+          $root = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WindowsPowerShell\Modules'
+          foreach ($m in $modules) {
+              $zip = Join-Path $env:RUNNER_TEMP "$($m.Name).zip"
+              Invoke-WebRequest "https://www.powershellgallery.com/api/v2/package/$($m.Name)/$($m.Version)" -OutFile $zip -UseBasicParsing
+              if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $m.Hash) { throw "Checksum mismatch: $($m.Name)" }
+              Expand-Archive $zip (Join-Path $root "$($m.Name)\$($m.Version)") -Force
+          }
 
       - name: Run tests
         run: |
