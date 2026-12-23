@@ -4,9 +4,11 @@
 
 Schlankes PowerShell-GUI-Tool, mit dem Benutzer ihr eigenes Active-Directory-Kennwort selbst ändern können (Self-Service). Läuft im Benutzerkontext, ohne Admin-Rechte.
 
-<img width="682" alt="Dialog zum Ändern des Kennworts mit Live-Prüfung der Anforderungen" src="docs/dialog-de.png" />
+<img width="682" alt="Dialog zum Ändern des Kennworts mit Live-Prüfung der Anforderungen" src="docs/dialog.png" />
 
-*Vorschau mit Demo-Daten; die Darstellung unter Windows weicht leicht ab.*
+<img width="682" alt="Erfolgsmeldung nach der Änderung des Kennworts" src="docs/success.png" />
+
+*Screenshots im Demo-Modus mit englischer Oberfläche.*
 
 ## Funktionen
 
@@ -42,7 +44,7 @@ Install-Module -Name ps2exe -Scope CurrentUser
 powershell.exe -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-> ⚠️ Die `Password-Changer.exe` in diesem Repository ist noch Version 1.0. Ihr Feld „Kennwort bestätigen“ übersieht Unterschiede in der Groß-/Kleinschreibung. Bitte die EXE mit `build.ps1` selbst neu bauen.
+> ⚠️ Die frühere `Password-Changer.exe` (Version 1.0) aus diesem Repository bitte nicht mehr verwenden: Ihr Feld „Kennwort bestätigen“ übersieht Unterschiede in der Groß-/Kleinschreibung.
 
 - **� statt Umlauten in der EXE?** Dann war das Skript als ANSI gespeichert. `build.ps1` erkennt das und wandelt es um, deshalb `Invoke-ps2exe` nicht direkt aufrufen.
 - **Virenscanner-Alarm?** Frisch erzeugte ps2exe-Dateien gelten manchen Scannern als verdächtig. Die EXE signieren oder beim Hersteller freigeben lassen.
@@ -80,9 +82,11 @@ Tests mit [Pester](https://pester.dev) 5 oder neuer: `Invoke-Pester ./tests`
 
 A lightweight PowerShell GUI tool that lets users change their own Active Directory password (self-service). Runs in the user context, no admin rights required.
 
-<img width="682" alt="Password change dialog with live requirement checks" src="docs/dialog-en.png" />
+<img width="682" alt="Password change dialog with live requirement checks" src="docs/dialog.png" />
 
-*Preview with demo data; rendering on Windows differs slightly.*
+<img width="682" alt="Success message after changing the password" src="docs/success.png" />
+
+*Screenshots taken in demo mode.*
 
 ### Features
 
@@ -118,7 +122,7 @@ Install-Module -Name ps2exe -Scope CurrentUser
 powershell.exe -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-> ⚠️ The `Password-Changer.exe` in this repository is still version 1.0. Its "Confirm password" field misses differences in upper/lower case. Please rebuild the EXE yourself with `build.ps1`.
+> ⚠️ Please stop using the earlier `Password-Changer.exe` (version 1.0) from this repository: its "Confirm password" field misses differences in upper/lower case.
 
 - **� instead of special characters in the EXE?** The script was saved as ANSI. `build.ps1` detects and converts this, so do not call `Invoke-ps2exe` directly.
 - **Antivirus warning?** Some scanners flag freshly built ps2exe files. Sign the EXE or submit it to the vendor.
