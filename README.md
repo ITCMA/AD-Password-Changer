@@ -69,6 +69,13 @@ Die Datei als **UTF-8 mit BOM** speichern, sonst zeigt Windows PowerShell 5.1 Um
 
 Tests mit [Pester](https://pester.dev) 5 oder neuer: `Invoke-Pester ./tests`
 
+## Neues Release
+
+GitHub testet und baut die EXE bei jeder Änderung automatisch. Für ein neues Release:
+
+1. [Actions > Build](https://github.com/ITCMA/AD-Password-Changer/actions/workflows/build.yml) öffnen, **Run workflow** wählen und die Version eingeben, z. B. `2.1.0`.
+2. Den Entwurf unter [Releases](https://github.com/ITCMA/AD-Password-Changer/releases) öffnen, die EXE testen und mit **Publish release** veröffentlichen.
+
 ## Verteilung
 
 - Verknüpfung auf dem Desktop oder im Startmenü per GPO oder Softwareverteilung
@@ -152,6 +159,13 @@ At the top of `Password-Changer.ps1`:
 Save the file as **UTF-8 with BOM**, otherwise Windows PowerShell 5.1 garbles special characters.
 
 Tests with [Pester](https://pester.dev) 5 or later: `Invoke-Pester ./tests`
+
+### New release
+
+GitHub tests and builds the EXE automatically on every change. To create a release:
+
+1. Open [Actions > Build](https://github.com/ITCMA/AD-Password-Changer/actions/workflows/build.yml), choose **Run workflow** and enter the version, e.g. `2.1.0`.
+2. Open the draft under [Releases](https://github.com/ITCMA/AD-Password-Changer/releases), test the EXE and choose **Publish release**.
 
 ### Security
 

@@ -1,4 +1,4 @@
-# Aufruf / run:  Invoke-Pester ./tests
+﻿# Aufruf / run:  Invoke-Pester ./tests
 # Testet die Logik ohne Windows, Domäne oder Oberfläche. / Tests the logic without Windows, domain or UI.
 BeforeAll {
     $path = Join-Path $PSScriptRoot '../Password-Changer.ps1'

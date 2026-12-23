@@ -1,0 +1,113 @@
+# Jeder Push und Pull Request: Tests ausfuehren, EXE bauen und pruefen.
+# Neues Release: Actions > Build > "Run workflow" > Versionsnummer eingeben.
+#   Das Release entsteht als Entwurf und wird erst nach "Publish release" sichtbar.
+#
+# Every push and pull request: run tests, build and check the EXE.
+# New release: Actions > Build > "Run workflow" > enter the version number.
+#   The release is created as a draft and becomes visible after "Publish release".
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, z. B. / e.g. 2.1.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version || '0.0.0' }}
+    defaults:
+      run:
+        shell: powershell   # Windows PowerShell 5.1, wie bei den Anwendern / as used by end users
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check version
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 2.1.0, got: $env:VERSION" }
+
+      - name: Install modules
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -RequiredVersion 6.3.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module ps2exe -RequiredVersion 1.0.18 -Scope CurrentUser -Force
+
+      - name: Run tests
+        run: |
+          Import-Module Pester -RequiredVersion 6.3.0
+          Invoke-Pester ./tests -CI -Output Detailed
+
+      - name: Build EXE
+        run: ./build.ps1 -Version "$env:VERSION.0"
+
+      - name: Check EXE
+        run: |
+          $exe = Join-Path $PWD 'Password-Changer.exe'
+          $utf8 = [Text.Encoding]::UTF8
+
+          # Eingebettetes Skript = Skript im Repository / embedded script = script in the repository
+          $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe))
+          $name = @($assembly.GetManifestResourceNames() | Where-Object { $_ -like '*.ps1' })
+          if ($name.Count -ne 1) { throw "Expected one embedded script, found $($name.Count)" }
+          $reader = New-Object IO.StreamReader($assembly.GetManifestResourceStream($name[0]), $utf8)
+          $embedded = $reader.ReadToEnd()
+          $source = [IO.File]::ReadAllText((Join-Path $PWD 'Password-Changer.ps1'), $utf8)
+          if ($embedded -cne $source) { throw 'Embedded script differs from Password-Changer.ps1' }
+
+          # Fenster im Demo-Modus oeffnen, Titel samt Umlaut pruefen / open in demo mode, check title incl. umlaut
+          $expected = "Kennwort $([char]0xE4)ndern - DEMO"
+          $process = Start-Process $exe -ArgumentList '-Demo', '-Language', 'de' -PassThru
+          $title = ''
+          foreach ($i in 1..30) {
+              Start-Sleep -Seconds 1
+              $process.Refresh()
+              if ($process.HasExited) { throw "EXE exited early with code $($process.ExitCode)" }
+              $title = $process.MainWindowTitle
+              if ($title -ceq $expected) { break }
+          }
+          Stop-Process -Id $process.Id -Force
+          if ($title -cne $expected) { throw "Unexpected window title: '$title'" }
+          "OK: $((Get-FileHash $exe).Hash)"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Password-Changer
+          path: Password-Changer.exe
+          if-no-files-found: error
+
+  draft-release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Password-Changer
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ inputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists"; exit 1
+          fi
+          hash=$(sha256sum Password-Changer.exe | cut -d' ' -f1)
+          gh release create "$TAG" Password-Changer.exe --draft --target "$GITHUB_SHA" --title "$TAG" \
+            --generate-notes --notes "**SHA-256** \`Password-Changer.exe\`: \`$hash\`"
