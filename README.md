@@ -19,6 +19,12 @@ Schlankes PowerShell-GUI-Tool, mit dem Benutzer ihr eigenes Active-Directory-Ken
 - 🌍 Deutsch, Englisch, Französisch, Italienisch und Spanisch: automatisch erkannt und im Fenster umschaltbar.
 - 🖥️ Reine Windows-Forms-Oberfläche, als EXE ohne Konsolenfenster und als Citrix Published App nutzbar.
 
+## Download
+
+**[Password-Changer.exe herunterladen](https://github.com/ITCMA/AD-Password-Changer/releases/latest)** (aktuelles Release, nicht signiert)
+
+Alternativ das Skript `Password-Changer.ps1` direkt verwenden oder die [EXE selbst bauen](#exe-erstellen).
+
 ## Voraussetzungen
 
 - Domänengebundener Windows-Rechner, Anmeldung mit einem Domänenkonto
@@ -44,7 +50,7 @@ Install-Module -Name ps2exe -Scope CurrentUser
 powershell.exe -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-> ⚠️ Die frühere `Password-Changer.exe` (Version 1.0) aus diesem Repository bitte nicht mehr verwenden: Ihr Feld „Kennwort bestätigen“ übersieht Unterschiede in der Groß-/Kleinschreibung.
+> ⚠️ Die frühere `Password-Changer.exe` (Version 1.0) bitte nicht mehr verwenden: Ihr Feld „Kennwort bestätigen“ übersieht Unterschiede in der Groß-/Kleinschreibung.
 
 - **� statt Umlauten in der EXE?** Dann war das Skript als ANSI gespeichert. `build.ps1` erkennt das und wandelt es um, deshalb `Invoke-ps2exe` nicht direkt aufrufen.
 - **Virenscanner-Alarm?** Frisch erzeugte ps2exe-Dateien gelten manchen Scannern als verdächtig. Die EXE signieren oder beim Hersteller freigeben lassen.
@@ -97,6 +103,12 @@ A lightweight PowerShell GUI tool that lets users change their own Active Direct
 - 🌍 German, English, French, Italian and Spanish: detected automatically and switchable in the window.
 - 🖥️ Pure Windows Forms UI, no console window when built as an EXE, usable as a Citrix published app.
 
+### Download
+
+**[Download Password-Changer.exe](https://github.com/ITCMA/AD-Password-Changer/releases/latest)** (latest release, not signed)
+
+Alternatively, run the script `Password-Changer.ps1` directly or [build the EXE yourself](#build-as-exe).
+
 ### Requirements
 
 - Domain-joined Windows computer, logged on with a domain account
@@ -122,7 +134,7 @@ Install-Module -Name ps2exe -Scope CurrentUser
 powershell.exe -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-> ⚠️ Please stop using the earlier `Password-Changer.exe` (version 1.0) from this repository: its "Confirm password" field misses differences in upper/lower case.
+> ⚠️ Please stop using the earlier `Password-Changer.exe` (version 1.0): its "Confirm password" field misses differences in upper/lower case.
 
 - **� instead of special characters in the EXE?** The script was saved as ANSI. `build.ps1` detects and converts this, so do not call `Invoke-ps2exe` directly.
 - **Antivirus warning?** Some scanners flag freshly built ps2exe files. Sign the EXE or submit it to the vendor.
