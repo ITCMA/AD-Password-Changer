@@ -1,63 +1,145 @@
 # AD-Password-Changer
-Ein schlankes PowerShell-GUI-Tool, mit dem Benutzer ihr eigenes Active-Directory-Kennwort selbst ändern können (Self-Service) – läuft im Benutzerkontext, ohne Admin-Rechte.
 
-A lightweight PowerShell GUI tool that lets users change their own Active Directory password (self-service) – runs in the user context, no admin rights required.
+**Deutsch** | [English](#english)
 
-<img width="426" height="438" alt="image" src="https://github.com/user-attachments/assets/b0a37ea1-4a66-4a08-8f81-eec76bced099" />
+Schlankes PowerShell-GUI-Tool, mit dem Benutzer ihr eigenes Active-Directory-Kennwort selbst ändern können (Self-Service). Läuft im Benutzerkontext, ohne Admin-Rechte.
 
-## Funktionen / Features
+<img width="682" alt="Dialog zum Ändern des Kennworts mit Live-Prüfung der Anforderungen" src="docs/dialog-de.png" />
 
-- ✅ Lässt sich unter Citrix als published App verteilen / Works as Citrix published App
-- 🔐 Ändert das eigene AD-Kennwort über `UserPrincipal.ChangePassword()` — erfordert zwingend das alte Kennwort (kein administratives Reset)
-- 🕒 Zeigt Datum und Alter des aktuellen Kennworts an
-- 🌍 Automatische Sprachumschaltung Deutsch/Englisch anhand des Windows-Standorts
-- 👤 Läuft vollständig im Kontext des angemeldeten Benutzers
-- 🖥️ Reine GUI (Windows Forms), kein Konsolenfenster bei Verwendung als EXE
-- ✅ Client-seitige Vorabprüfung der Komplexität (Länge, Groß-/Kleinschreibung, Ziffer, Sonderzeichen)
+*Vorschau mit Demo-Daten; die Darstellung unter Windows weicht leicht ab.*
 
-- ## Voraussetzungen / Requirements
+## Funktionen
 
-- Windows-Client, domänengebunden
-- Benutzer ist mit Domänenkonto angemeldet
-- PowerShell 5.1 (Windows-integriert) oder PowerShell 7+
-- .NET-Assembly `System.DirectoryServices.AccountManagement` (auf Windows-Clients standardmäßig vorhanden)
+- 🔐 Ändert das eigene Kennwort über `UserPrincipal.ChangePassword()`. Das alte Kennwort ist immer nötig (kein administratives Zurücksetzen).
+- ✅ Prüft die Anforderungen live beim Tippen. Mindestlänge und Kennworthistorie kommen aus dem AD, auch aus Fine-Grained Policies, soweit lesbar.
+- ⏳ Zeigt Alter und Ablaufdatum des Kennworts und warnt vor dem Ablauf.
+- 💬 Verständliche Erfolgs- und Fehlermeldungen, bei Fehlern mit Code für den Support.
+- 🌍 Deutsch, Englisch, Französisch, Italienisch und Spanisch: automatisch erkannt und im Fenster umschaltbar.
+- 🖥️ Reine Windows-Forms-Oberfläche, als EXE ohne Konsolenfenster und als Citrix Published App nutzbar.
 
-## Verwendung / Usage
+## Voraussetzungen
+
+- Domänengebundener Windows-Rechner, Anmeldung mit einem Domänenkonto
+- Windows PowerShell 5.1 (in Windows enthalten) oder PowerShell 7+
+
+## Verwendung
 
 ```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\AD-Kennwort-Aendern.ps1
+powershell.exe -ExecutionPolicy Bypass -File .\Password-Changer.ps1
 ```
 
-Oder als kompilierte EXE (siehe Abschnitt „EXE erstellen“ bzw. Kommentarblock im Skript).
+| Parameter | Wirkung |
+|---|---|
+| `-Language en` | Sprache erzwingen: `de`, `en`, `fr`, `it`, `es` |
+| `-Demo` | Oberfläche ohne Domäne ansehen. Es wird **kein** Kennwort geändert; das alte Kennwort `wrong` simuliert einen Fehler. |
 
-## EXE erstellen / Build as EXE
+## EXE erstellen
 
 Mit dem Open-Source-Modul [ps2exe](https://github.com/MScholtes/PS2EXE):
 
 ```powershell
 Install-Module -Name ps2exe -Scope CurrentUser
-
-Invoke-ps2exe -inputFile ".\AD-Password-Changer.ps1" `
-              -outputFile ".\AD-Password-Changer.exe" `
-              -noConsole `
-              -title "AD Password Changer" `
-              -product "AD Password Changer" `
-              -version "1.0.0.0" `
-              -requireAdmin:$false
+powershell.exe -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-> ⚠️ `-requireAdmin:$false` ist wichtig, damit die EXE weiterhin im normalen Benutzerkontext läuft. Frisch erzeugte ps2exe-EXEs werden von manchen Virenscannern zunächst als verdächtig eingestuft (generisches PowerShell-Wrapping) — ggf. signieren oder beim AV-Hersteller zur Freigabe einreichen.
+> ⚠️ Die `Password-Changer.exe` in diesem Repository ist noch Version 1.0. Ihr Feld „Kennwort bestätigen“ übersieht Unterschiede in der Groß-/Kleinschreibung. Bitte die EXE mit `build.ps1` selbst neu bauen.
 
-## Verteilung / Deployment
+- **� statt Umlauten in der EXE?** Dann war das Skript als ANSI gespeichert. `build.ps1` erkennt das und wandelt es um, deshalb `Invoke-ps2exe` nicht direkt aufrufen.
+- **Virenscanner-Alarm?** Frisch erzeugte ps2exe-Dateien gelten manchen Scannern als verdächtig. Die EXE signieren oder beim Hersteller freigeben lassen.
 
-Denkbare Wege, das Tool im Unternehmen bereitzustellen:
+## Anpassen
 
-- Als Verknüpfung auf dem Desktop / im Startmenü (per GPO oder Softwareverteilung)
-- Als Login-Skript-Aufruf oder verknüpft mit einer Tastenkombination (Strg+Alt+Entf-Ersatz für Self-Service)
-- Signiert und über ein internes Software-Repository (SCCM, Intune Win32-App, etc.) verteilt
+Am Anfang von `Password-Changer.ps1`:
 
-## Sicherheitshinweise / Security notes
+| Einstellung | Standard | Bedeutung |
+|---|---|---|
+| `$MinimumLength` | 10 | Mindestlänge; verlangt das AD mehr, gilt der höhere Wert |
+| `$ExpiryWarningDays` | 14 | Warnung ab so vielen Tagen vor Ablauf |
+| `$Strings` | | Alle Texte. Für eine neue Sprache einen Block kopieren, übersetzen und in `$LanguageNames` und `$LanguageCultures` eintragen. |
 
-- Das Tool ersetzt **nicht** die serverseitige AD-Kennwortrichtlinie. Die clientseitige Prüfung dient nur der Benutzerfreundlichkeit (frühzeitiges Feedback); die endgültige Durchsetzung (Länge, Historie, Mindestalter, Komplexität) erfolgt immer durch den Domänencontroller.
-- Es werden keine Kennwörter geloggt, gecacht oder auf Datenträger geschrieben.
-- Empfehlung: Skript/EXE vor der Verteilung code-signieren, um Integrität sicherzustellen und AV-Fehlalarme zu reduzieren.
+Die Datei als **UTF-8 mit BOM** speichern, sonst zeigt Windows PowerShell 5.1 Umlaute falsch an.
+
+Tests mit [Pester](https://pester.dev) 5 oder neuer: `Invoke-Pester ./tests`
+
+## Verteilung
+
+- Verknüpfung auf dem Desktop oder im Startmenü per GPO oder Softwareverteilung
+- Citrix Published App
+- Signiert über SCCM, Intune (Win32-App) oder ein internes Repository
+
+## Sicherheit
+
+- Das Tool ersetzt **nicht** die Kennwortrichtlinie des AD. Die Prüfungen im Fenster geben nur schnelles Feedback, verbindlich entscheidet der Domänencontroller.
+- Das Tool protokolliert oder speichert keine Kennwörter.
+- Mehrere Versuche mit falschem altem Kennwort können das Konto sperren, je nach Richtlinie der Domäne.
+- Skript und EXE vor der Verteilung signieren.
+
+---
+
+## English
+
+A lightweight PowerShell GUI tool that lets users change their own Active Directory password (self-service). Runs in the user context, no admin rights required.
+
+<img width="682" alt="Password change dialog with live requirement checks" src="docs/dialog-en.png" />
+
+*Preview with demo data; rendering on Windows differs slightly.*
+
+### Features
+
+- 🔐 Changes the user's own password via `UserPrincipal.ChangePassword()`. The old password is always required (not an administrative reset).
+- ✅ Checks the requirements live while typing. Minimum length and password history are read from AD, including fine-grained policies where readable.
+- ⏳ Shows password age and expiry date and warns before expiry.
+- 💬 Clear success and failure messages; failures include a code for IT support.
+- 🌍 German, English, French, Italian and Spanish: detected automatically and switchable in the window.
+- 🖥️ Pure Windows Forms UI, no console window when built as an EXE, usable as a Citrix published app.
+
+### Requirements
+
+- Domain-joined Windows computer, logged on with a domain account
+- Windows PowerShell 5.1 (included in Windows) or PowerShell 7+
+
+### Usage
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File .\Password-Changer.ps1
+```
+
+| Parameter | Effect |
+|---|---|
+| `-Language en` | Force a language: `de`, `en`, `fr`, `it`, `es` |
+| `-Demo` | Preview the UI without a domain. **No** password is changed; the old password `wrong` simulates a failure. |
+
+### Build as EXE
+
+Using the open-source module [ps2exe](https://github.com/MScholtes/PS2EXE):
+
+```powershell
+Install-Module -Name ps2exe -Scope CurrentUser
+powershell.exe -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+> ⚠️ The `Password-Changer.exe` in this repository is still version 1.0. Its "Confirm password" field misses differences in upper/lower case. Please rebuild the EXE yourself with `build.ps1`.
+
+- **� instead of special characters in the EXE?** The script was saved as ANSI. `build.ps1` detects and converts this, so do not call `Invoke-ps2exe` directly.
+- **Antivirus warning?** Some scanners flag freshly built ps2exe files. Sign the EXE or submit it to the vendor.
+
+### Customize
+
+At the top of `Password-Changer.ps1`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `$MinimumLength` | 10 | Minimum length; if AD demands more, the higher value applies |
+| `$ExpiryWarningDays` | 14 | Warn this many days before expiry |
+| `$Strings` | | All texts. To add a language, copy a block, translate it and add it to `$LanguageNames` and `$LanguageCultures`. |
+
+Save the file as **UTF-8 with BOM**, otherwise Windows PowerShell 5.1 garbles special characters.
+
+Tests with [Pester](https://pester.dev) 5 or later: `Invoke-Pester ./tests`
+
+### Security
+
+- The tool does **not** replace the AD password policy. The checks in the window are for quick feedback only; the domain controller has the final say.
+- The tool does not log or store passwords.
+- Repeated attempts with a wrong old password may lock the account, depending on the domain policy.
+- Sign the script and EXE before deploying them.
